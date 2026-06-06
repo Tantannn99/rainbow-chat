@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rainbow Chat Bubble Generator</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; background: #f0f2f5; }
+        canvas { border: 1px solid #ccc; background: white; margin-top: 20px; border-radius: 10px; }
+        input { padding: 12px; width: 400px; border: 1px solid #ccc; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <h3>Create Your Rainbow Bubble</h3>
+    <input type="text" id="textInput" placeholder="Type your message..." oninput="draw()">
+    
+    <canvas id="canvas" width="500" height="300"></canvas>
+    
+    <br>
+    <button onclick="downloadImage()" style="padding: 10px 20px; cursor: pointer;">Download Image</button>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        function wrapText(text, maxWidth, charLimit) {
+            const lines = [];
+            let currentLine = "";
+            
+            const words = text.split(" ");
+            
+            for (let word of words) {
+                const testLine = currentLine === "" ? word : currentLine + " " + word;
+                
+                if (testLine.length > charLimit) {
+                    if (currentLine !== "") {
+                        lines.push(currentLine);
+                    }
+                    if (word.length > charLimit) {
+                        let splitWord = word;
+                        while (splitWord.length > charLimit) {
+                            lines.push(splitWord.substring(0, charLimit));
+                            splitWord = splitWord.substring(charLimit);
+                        }
+                        currentLine = splitWord;
+                    } else {
+                        currentLine = word;
+                    }
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            
+            if (currentLine !== "") {
+                lines.push(currentLine);
+            }
+            
+            return lines;
+        }
+
+        function draw() {
+            const text = document.getElementById('textInput').value;
+            
+            ctx.fillStyle = '#640154';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            if (text === "") return;
+
+            const charLimit = 38; 
+            const lines = wrapText(text, 400, charLimit);
+            
+            const lineHeight = 30;
+            const padding = 20;
+            const bubbleWidth = 450;
+            const bubbleHeight = (lines.length * lineHeight) + (padding * 2);
+            const x = (canvas.width - bubbleWidth) / 2;
+            const y = (canvas.height - bubbleHeight) / 2;
+
+            // Draw rounded bubble
+            ctx.fillStyle = '#ff1e6f';
+            ctx.beginPath();
+            ctx.roundRect(x, y, bubbleWidth, bubbleHeight, 20);
+            ctx.fill();
+
+            // Gradient
+            let gradient = ctx.createLinearGradient(x, 0, x + bubbleWidth, 0);
+            gradient.addColorStop(0, 'red');
+            gradient.addColorStop(0.2, 'orange');
+            gradient.addColorStop(0.4, 'yellow');
+            gradient.addColorStop(0.6, 'green');
+            gradient.addColorStop(0.8, 'blue');
+            gradient.addColorStop(1, 'violet');
+            
+            ctx.fillStyle = gradient;
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            lines.forEach((line, index) => {
+                const lineY = y + padding + (index * lineHeight) + (lineHeight / 2);
+                ctx.fillText(line, canvas.width / 2, lineY);
+            });
+        }
+
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.download = 'rainbow-bubble.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>
